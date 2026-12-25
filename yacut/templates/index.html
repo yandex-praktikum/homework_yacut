@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Длинная ссылка — короткий адрес</h1>
+<p>Вставьте ссылку. Если хотите, задайте для неё своё короткое имя.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {% for field in [form.original_link, form.custom_id] %}
+    <div class="mb-3">
+      {{ field.label(class_='form-label') }}
+      {{ field(class_='form-control') }}
+      {% for error in field.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  {% if form.csrf_token is defined %}
+    {% for error in form.csrf_token.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+  {% endif %}
+  {{ form.submit(class_='btn btn-primary') }}
+</form>
+{% if short_url %}
+  <p class="mt-4">Ваша короткая ссылка: <a href="{{ short_url }}">{{ short_url }}</a></p>
+{% endif %}
+{% endblock %}

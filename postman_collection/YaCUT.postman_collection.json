@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "YaCUT async 2.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8200"
+    },
+    {
+      "key": "short_id",
+      "value": ""
+    },
+    {
+      "key": "task_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Создать ссылку",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/id/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"https://example.org\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('short_id',",
+              "  pm.response.json().short_link.split('/').pop());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Получить исходный URL",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/id/{{short_id}}/"
+      }
+    },
+    {
+      "name": "Отправить файлы",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/uploads/",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "files",
+              "type": "file",
+              "src": [],
+              "description": "Выберите 1–5 учебных файлов"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 202) pm.collectionVariables.set('task_id', pm.response.json().task_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Проверить задание",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/tasks/{{task_id}}/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Загрузить файлы</h1>
+<p>Выберите от 1 до 5 файлов, каждый до 2 Мб. Загрузка продолжится в фоне.</p>
+<p><strong>Файлы будут опубликованы на Яндекс Диске владельца сервиса.</strong>
+  Получатели смогут открыть их по ссылке без авторизации. Используйте учебные файлы.</p>
+<form method="post" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.files.label(class_='form-label') }}
+    {{ form.files(class_='form-control') }}
+  </div>
+  {% for errors in form.errors.values() %}
+    {% for error in errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+  {% endfor %}
+  {{ form.submit(class_='btn btn-primary') }}
+</form>
+{% endblock %}

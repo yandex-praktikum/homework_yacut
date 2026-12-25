@@ -1,0 +1,24 @@
+[tool.ruff]
+line-length = 121
+target-version = 'py314'
+
+[tool.ruff.lint]
+select = ['E', 'F', 'W', 'I', 'Q']
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = 'single'
+multiline-quotes = 'double'
+docstring-quotes = 'double'
+avoid-escape = false
+
+[tool.ruff.format]
+quote-style = 'single'
+line-ending = 'lf'
+
+[tool.pytest.ini_options]
+testpaths = ['tests']
+pythonpath = ['.']
+markers = [
+  'starter: проверка готовой инфраструктуры заготовки',
+  'integration: настоящие web, worker, RabbitMQ, PostgreSQL и HTTP-мок',
+]

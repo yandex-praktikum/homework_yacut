@@ -1,0 +1,25 @@
+x-test-env: &test-env
+  DISK_API_URL: http://disk-mock:8080/v1/disk
+  DISK_TOKEN: local-mock-token
+services:
+  web:
+    environment: *test-env
+  worker:
+    environment: *test-env
+  disk-mock:
+    build: .
+    command: python tests/mock_disk.py
+    ports:
+      - '127.0.0.1:${MOCK_PORT:-8201}:8080'
+  tests:
+    build: .
+    profiles: [test]
+    environment:
+      <<: *test-env
+      DATABASE_URL: postgresql+psycopg://yacut:yacut-local@postgres/yacut
+      CELERY_RESULT_BACKEND: db+postgresql+psycopg://yacut:yacut-local@postgres/yacut
+      CELERY_BROKER_URL: amqp://yacut:yacut-local@rabbitmq:5672//
+      UPLOAD_ROOT: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    command: pytest -q

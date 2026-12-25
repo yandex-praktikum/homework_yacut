@@ -1,0 +1,57 @@
+x-app: &app
+  build: .
+  environment: &environment
+    DATABASE_URL: postgresql+psycopg://yacut:yacut-local@postgres/yacut
+    CELERY_RESULT_BACKEND: db+postgresql+psycopg://yacut:yacut-local@postgres/yacut
+    CELERY_BROKER_URL: amqp://yacut:yacut-local@rabbitmq:5672//
+    DISK_API_URL: ${DISK_API_URL:-https://cloud-api.yandex.net/v1/disk}
+    DISK_TOKEN: ${DISK_TOKEN:-}
+    SECRET_KEY: ${SECRET_KEY:-local-training-change-before-sharing}
+    UPLOAD_ROOT: /data/uploads
+  volumes:
+    - uploads:/data/uploads
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+services:
+  postgres:
+    image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
+    environment:
+      POSTGRES_USER: yacut
+      POSTGRES_PASSWORD: yacut-local
+      POSTGRES_DB: yacut
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U yacut -d yacut']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  rabbitmq:
+    hostname: rabbitmq
+    image: rabbitmq:4-management@sha256:ffd1b50c522ad20172ffd6716a2f41db375c7269560c8f3fb9a694e210ef0852
+    environment:
+      RABBITMQ_DEFAULT_USER: yacut
+      RABBITMQ_DEFAULT_PASS: yacut-local
+    ports:
+      - '127.0.0.1:${RABBIT_UI_PORT:-15680}:15672'
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  web:
+    <<: *app
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8200}:8000'
+  worker:
+    <<: *app
+    command: celery -A yacut.celery worker --loglevel=INFO --concurrency=1
+volumes:
+  uploads:
+  pgdata:
+  rabbitdata:

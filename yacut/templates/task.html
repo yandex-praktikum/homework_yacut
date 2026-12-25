@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Загрузка файлов</h1>
+<p>Задание: <code>{{ data.task_id }}</code></p>
+{% if data.submission == 'uncertain' %}
+  <p>Приём задания не подтверждён. Проверьте состояние перед повторной отправкой.</p>
+{% endif %}
+{% if data.state == 'PENDING' %}<p>Ожидает выполнения.</p>
+{% elif data.state == 'STARTED' %}<p>Файлы загружаются.</p>
+{% elif data.state == 'FAILURE' %}<p role="alert">{{ data.error.message }}</p>
+{% elif data.result %}
+  {% if data.result.outcome == 'error' %}<p role="alert">Не удалось загрузить файлы.</p>
+  {% elif data.result.outcome == 'partial' %}<p>Загрузка завершена с ошибками.</p>
+  {% else %}<p>Загрузка завершена.</p>{% endif %}
+  <p>Загружено {{ data.result.summary.succeeded }} из {{ data.result.summary.total }}.</p>
+  <ul>
+  {% for file in data.result.files %}
+    <li>
+      {{ file.name }}:
+      {% if file.status == 'success' %}<a href="{{ file.short_url }}">{{ file.short_url }}</a>
+      {% else %}{{ file.error.message }}{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+{% endif %}
+<a class="btn btn-primary" href="{{ url_for('page', task_id=data.task_id) }}">Обновить состояние</a>
+<p class="mt-3"><a href="{{ url_for('index') }}">Пока можно сократить другую ссылку</a></p>
+{% endblock %}
